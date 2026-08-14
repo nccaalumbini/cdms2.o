@@ -1,0 +1,55 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import compression from 'compression';
+import { env } from './config/env.js';
+import { API_PREFIX } from './config/constants.js';
+import { requestId } from './middleware/request-id.js';
+import { requestContext } from './middleware/request-context.js';
+import { apiRateLimiter } from './middleware/rate-limit.js';
+import { notFoundHandler, errorHandler } from './middleware/error-handler.js';
+import { healthRouter } from './modules/dashboard/health.routes.js';
+import { geographyRouter } from './modules/geography/geography.routes.js';
+import { memberRouter } from './modules/members/member.routes.js';
+import { referenceDataRouter } from './modules/reference-data/reference-data.routes.js';
+import { nccRouter, memberNccProfileRouter } from './modules/ncc/ncc.routes.js';
+import { memberSkillsRouter } from './modules/skills/member-skills.routes.js';
+import { organizationRouter, memberOrganizationsRouter } from './modules/organizations/organization.routes.js';
+import { memberActivitiesRouter, memberActivityTypesRouter } from './modules/activities/activity.routes.js';
+import { memberEmergencyProfileRouter } from './modules/emergency/emergency-profile.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { memberAddressesRouter } from './modules/members/address.routes.js';
+import { memberProfileRouter } from './modules/members/member-profile.routes.js';
+import { importRouter } from './modules/imports/import.routes.js';
+
+export const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({ origin: env.corsOrigin }));
+app.use(compression());
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(requestId);
+app.use(requestContext);
+app.use(API_PREFIX, apiRateLimiter);
+
+app.use(API_PREFIX, healthRouter);
+app.use(`${API_PREFIX}/members`, memberRouter);
+app.use(`${API_PREFIX}/members/:publicId/ncc-profile`, memberNccProfileRouter);
+app.use(`${API_PREFIX}/members/:publicId/skills`, memberSkillsRouter);
+app.use(`${API_PREFIX}/members/:publicId/organizations`, memberOrganizationsRouter);
+app.use(`${API_PREFIX}/members/:publicId/activities`, memberActivitiesRouter);
+app.use(`${API_PREFIX}/members/:publicId/activity-types`, memberActivityTypesRouter);
+app.use(`${API_PREFIX}/members/:publicId/emergency-profile`, memberEmergencyProfileRouter);
+app.use(`${API_PREFIX}/members/:publicId/addresses`, memberAddressesRouter);
+app.use(`${API_PREFIX}/members/:publicId/profile-extras`, memberProfileRouter);
+app.use(`${API_PREFIX}/dashboard`, dashboardRouter);
+app.use(`${API_PREFIX}/ncc`, nccRouter);
+app.use(`${API_PREFIX}/organizations`, organizationRouter);
+app.use(`${API_PREFIX}/imports`, importRouter);
+app.use(API_PREFIX, geographyRouter);
+app.use(API_PREFIX, referenceDataRouter);
+
+app.use(notFoundHandler);
+app.use(errorHandler);

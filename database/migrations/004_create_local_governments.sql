@@ -1,0 +1,21 @@
+CREATE TABLE local_governments (
+  id INT UNSIGNED PRIMARY KEY,
+  district_id SMALLINT UNSIGNED NOT NULL,
+  local_government_type_id SMALLINT UNSIGNED NOT NULL,
+  code VARCHAR(30) NULL,
+  name_ne VARCHAR(150) NOT NULL,
+  name_en VARCHAR(150) NOT NULL,
+  short_name VARCHAR(50) NULL,
+  display_name VARCHAR(200) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_lg_code (code),
+  UNIQUE KEY uq_lg_district_name (district_id, name_en),
+  UNIQUE KEY uq_lg_id_district (id, district_id),
+  KEY idx_lg_district_id (district_id),
+  KEY idx_lg_type_id (local_government_type_id),
+  CONSTRAINT fk_lg_district FOREIGN KEY (district_id) REFERENCES districts (id),
+  CONSTRAINT fk_lg_type FOREIGN KEY (local_government_type_id) REFERENCES local_government_types (id),
+  CHECK (status IN ('ACTIVE', 'DEPRECATED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

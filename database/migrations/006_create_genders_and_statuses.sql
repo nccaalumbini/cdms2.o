@@ -1,0 +1,29 @@
+CREATE TABLE genders (
+  id SMALLINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(10) NOT NULL,
+  name_ne VARCHAR(30) NOT NULL,
+  name_en VARCHAR(30) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE',
+  UNIQUE KEY uq_genders_code (code),
+  CHECK (status IN ('ACTIVE', 'INACTIVE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE member_statuses (
+  id SMALLINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(20) NOT NULL,
+  name_ne VARCHAR(50) NOT NULL,
+  name_en VARCHAR(50) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE',
+  UNIQUE KEY uq_member_statuses_code (code),
+  CHECK (status IN ('ACTIVE', 'INACTIVE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE contact_methods (
+  id SMALLINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(20) NOT NULL,
+  name_ne VARCHAR(30) NOT NULL,
+  name_en VARCHAR(30) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE',
+  UNIQUE KEY uq_contact_methods_code (code),
+  CHECK (status IN ('ACTIVE', 'INACTIVE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
